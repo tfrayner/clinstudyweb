@@ -24,10 +24,12 @@ use namespace::autoclean;
 
 BEGIN {extends 'Catalyst::View::TT'; }
 
+my $root_path = $ENV{CLINSTUDY_WEB_ROOT} || ClinStudy::Web->path_to( 'root' );
+
 __PACKAGE__->config({
     INCLUDE_PATH => [
-        ClinStudy::Web->path_to( 'root', 'src' ),
-        ClinStudy::Web->path_to( 'root', 'lib' ),
+        "$root_path/src",
+        "$root_path/lib",
     ],
     PRE_PROCESS  => 'config/main',
     WRAPPER      => 'site/wrapper',

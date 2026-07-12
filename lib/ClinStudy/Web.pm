@@ -25,7 +25,7 @@ use warnings;
 use Scalar::Util qw(blessed);
 use Carp;
 
-use Catalyst::Runtime '5.70';
+use Catalyst::Runtime 5.90;
 
 # Set flags and add plugins for the application
 #
@@ -62,6 +62,7 @@ our $VERSION = '0.3';
 # details given here can function as a default configuration,
 # with a external configuration file acting as an override for
 # local deployment.
+my $root_path = $ENV{CLINSTUDY_WEB_ROOT} || __PACKAGE__->path_to( 'root' );
 
 __PACKAGE__->config(
     name    => 'ClinStudy::Web',
@@ -86,6 +87,11 @@ __PACKAGE__->config(
                 }
             },
         }
+    },
+    'Plugin::Static::Simple' => { include_path => [ "$root_path" ] },
+    'Plugin::Session' => {
+        storage => "/tmp/clinstudyweb-$>/web/session_data",
+        unlink_on_exit => 1,
     },
     'Controller::HTML::FormFu' => {
         model_stash => {

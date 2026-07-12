@@ -1,0 +1,14 @@
+FROM tfrayner/catalyst-base:1.1
+
+# Install ClinStudyWeb dependencies.
+WORKDIR /usr/src
+COPY . .
+
+# We install a fork of Crypt::DES that works around a bug in this unmaintained module;
+RUN   git clone https://github.com/kyzn/Crypt-DES.git \
+   && cd Crypt-DES && git checkout b49235752fe5b8f7222db5f65df8b961fddc5fc3 \
+   && perl Makefile.PL && make && make test && make install && cd .. \
+   && cpanm --installdeps --with-recommends . \
+   && rm -rf ~/.cpanm \
+   && cd /usr && rm -rf /usr/src
+WORKDIR /tmp

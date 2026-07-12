@@ -47,13 +47,13 @@ requires 'Config::YAML'                                   => '1.42';
 requires 'Template'                                       => '2.19';
 requires 'Digest::SHA1'                                   => '2.11';
 requires 'Regexp::Common'                                 => '2.122';
-requires 'DBD::mysql'                                     => '4.005';
+requires 'DBD::MariaDB'                                   => '1.24';
 requires 'DBIx::Class'                                    => '0.08010';
 requires 'DBIx::Class::Journal'                           => '0.900200';
 requires 'XML::LibXML'                                    => '1.7.0';
 requires 'Catalyst::View::TT'                             => '0.34';
 requires 'Catalyst::View::JSON'                           => '0.30';
-requires 'JSON::Any'                                      => '1.22';
+requires 'JSON::MaybeXS'                                  => '1.004008';
 requires 'DateTime'                                       => '0.66';
 requires 'DateTime::Format::MySQL'                        => '0.04';
 requires 'Spreadsheet::Read'                              => '0.45';
@@ -75,14 +75,14 @@ recommends 'Term::ReadKey';
 recommends 'FCGI::ProcManager';
 
 # Classes not included by PAR due to obfuscated linking.
-catalyst_par_classes('DBD::mysql');
-catalyst_par_classes('Digest::SHA');
+#catalyst_par_classes('DBD::mysql');
+#catalyst_par_classes('Digest::SHA');
 
 # Include core perl modules in the PAR package.
-catalyst_par_core();
+#catalyst_par_core();
 
 # Core invocations for the Makefile.
-catalyst();
+#catalyst();
 
 install_script glob('script/*.pl');
 install_script glob('util/*clinstudy*.pl');

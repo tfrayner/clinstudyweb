@@ -23,7 +23,7 @@ use namespace::autoclean;
 
 use List::Util qw(first);
 use Date::Calc qw(Date_to_Days);
-require JSON::Any;
+require JSON::MaybeXS;
 require DateTime;
 require DateTime::Format::MySQL;
 
@@ -108,11 +108,11 @@ sub json_login : Global {
         # for audit purposes. Perhaps revisit this if we ever allow
         # read-write access in the JSON API.
 
-        $c->stash->{ 'success' } = JSON::Any->true();
+        $c->stash->{ 'success' } = JSON::MaybeXS->true();
     }
     else {
         $c->stash->{ 'errorMessage' } = qq{Error: Unable to authenticate.};
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
     }
 
     $c->detach( $c->view( 'JSON' ) );
@@ -177,7 +177,7 @@ sub index : Path {
 
     my $dbclass = $query->{ 'resultSet' };
     if ( ! $dbclass ) {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Error: No resultSet JSON query attribute specified.};
         $c->detach( $c->view( 'JSON' ) );
     }
@@ -185,7 +185,7 @@ sub index : Path {
 
     # User privileges tables are off-limits
     if ( first { $_ eq $dbclass } qw( DB::User DB::Role DB::UserRole ) ) {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Error: JSON access to that table is not permitted.};
         $c->detach( $c->view( 'JSON' ) );
     }
@@ -202,7 +202,7 @@ sub index : Path {
         @results = $rs->search( $cond, $attrs );
     };
     if ( $@ ) {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Error in SQL query: $@};
         $c->detach( $c->view( 'JSON' ) );
     }
@@ -211,7 +211,7 @@ sub index : Path {
     # the risk of denial-of-service.
     my $obj_limit = $c->config->{ 'max_json_objects' };
     if ( defined $obj_limit && scalar @results > $obj_limit ) {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' }
             = qq{Error: Query returns more than $obj_limit items; please use a more specific query.};
         $c->detach( $c->view( 'JSON' ) );
@@ -230,7 +230,7 @@ sub index : Path {
         push @hashes, \%data;
     }
 
-    $c->stash->{ 'success' } = JSON::Any->true();
+    $c->stash->{ 'success' } = JSON::MaybeXS->true();
     $c->stash->{ 'data' } = \@hashes;
     $c->detach( $c->view( 'JSON' ) );
 
@@ -278,18 +278,18 @@ sub assay_dump : Local {
         $assay = $rs->find({ identifier => $id });
     }
     else {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' }
             = qq{Error: JSON parameters must include either filename or identifier.};
         $c->detach( $c->view( 'JSON' ) );
     }
 
     if ( $assay ) {
-        $c->stash->{ 'success' } = JSON::Any->true();
+        $c->stash->{ 'success' } = JSON::MaybeXS->true();
         $c->stash->{ 'data' } = $self->dump_assay_entity($c, $assay, $query);
     }
     else {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Error: Assay "$id" not found in database.};
     }
 
@@ -318,18 +318,18 @@ sub sample_dump : Local {
         $sample = $rs->find({ name => $name });
     }
     else {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' }
             = qq{Error: JSON parameters must include sample name.};
         $c->detach( $c->view( 'JSON' ) );
     }
 
     if ( $sample ) {
-        $c->stash->{ 'success' } = JSON::Any->true();
+        $c->stash->{ 'success' } = JSON::MaybeXS->true();
         $c->stash->{ 'data' } = $self->dump_sample_entity($c, $sample, $query);
     }
     else {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Error: Sample "$name" not found in database.};
     }
 
@@ -366,18 +366,18 @@ sub assay_drugs : Local {
         $assay = $rs->find({ identifier => $id });
     }
     else {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' }
             = qq{Error: JSON parameters must include either filename or identifier.};
         $c->detach( $c->view( 'JSON' ) );
     }
 
     if ( $assay ) {
-        $c->stash->{ 'success' } = JSON::Any->true();
+        $c->stash->{ 'success' } = JSON::MaybeXS->true();
         $c->stash->{ 'data' } = $self->_dump_assay_drugs($c, $assay, $query);
     }
     else {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Error: Assay "$id" not found in database.};
     }
 
@@ -438,7 +438,7 @@ sub list_tests : Local {
         $result->{ $test->name() } = $test->id();
     }
 
-    $c->stash->{ 'success' } = JSON::Any->true();
+    $c->stash->{ 'success' } = JSON::MaybeXS->true();
     $c->stash->{ 'data' }    = $result;
 
     $c->detach( $c->view( 'JSON' ) );
@@ -482,7 +482,7 @@ sub list_phenotypes : Local {
         $result->{ $ph->value() } = $ph->id();
     }
 
-    $c->stash->{ 'success' } = JSON::Any->true();
+    $c->stash->{ 'success' } = JSON::MaybeXS->true();
     $c->stash->{ 'data' }    = $result;
 
     $c->detach( $c->view( 'JSON' ) );
@@ -511,18 +511,18 @@ sub patient_entry_date : Local {
         $patient = $rs->find({ trial_id => $id });
     }
     else {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' }
             = qq{Error: JSON parameters must include trial_id.};
         $c->detach( $c->view( 'JSON' ) );
     }
 
     if ( $patient ) {
-        $c->stash->{ 'success' } = JSON::Any->true();
+        $c->stash->{ 'success' } = JSON::MaybeXS->true();
         $c->stash->{ 'data' }    = $patient->entry_date();  ## Does this work FIXME?
     }
     else {
-        $c->stash->{ 'success' }      = JSON::Any->false();
+        $c->stash->{ 'success' }      = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Error: Patient "$id" not found in database.};
     }
 
@@ -554,14 +554,14 @@ sub visit_dates : Local {
         $patient = $c->model('DB::Patient')->find({ trial_id => $trial_id });
     }
     else {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' }
             = qq{Error: JSON parameters must include trial_id.};
         $c->detach( $c->view( 'JSON' ) );
     }
 
     unless ( $patient ) {
-        $c->stash->{ 'success' }      = JSON::Any->false();
+        $c->stash->{ 'success' }      = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Error: Patient "$trial_id" not found in database.};
         $c->detach( $c->view( 'JSON' ) );
     }
@@ -581,7 +581,7 @@ sub visit_dates : Local {
     # Dates may be an empty list. Beware bad timepoint CVs.
     my @dates = map { $_->date() } @visits;
 
-    $c->stash->{ 'success' } = JSON::Any->true();
+    $c->stash->{ 'success' } = JSON::MaybeXS->true();
     $c->stash->{ 'data' }    = \@dates;
     $c->detach( $c->view( 'JSON' ) );
 
@@ -1012,13 +1012,13 @@ sub _decode_json : Private {
 
     my ( $self, $c ) = @_;
 
-    my $j    = JSON::Any->new;
+    my $j    = JSON::MaybeXS->new;
     my $query;
     eval {
         $query = $j->jsonToObj( $c->request->param( 'data' ) );
     };
     if ( $@ ) {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Unable to decode JSON request: $@};
         $c->detach( $c->view( 'JSON' ) );
     }
@@ -1033,7 +1033,7 @@ sub _check_query_terms : Private {
     my %okay = map { $_ => 1 } ( @$known, $EXTENDED_FLAG );
     my @missing = grep { ! defined $okay{$_} } keys %$query;
     if ( scalar @missing ) {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Unknown terms in query: } . join(", ", @missing)
                                    . qq{. Allowed query terms are: } . join(", ", @$known)
                                    . qq{. Allowed flags are: } . $EXTENDED_FLAG;
@@ -1085,7 +1085,7 @@ sub _prepare_query_data_and_detach : Private {
         @results = $rs->search( $cond, $attrs );
     };
     if ( $@ ) {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' } = qq{Error in SQL query: $@};
         $c->detach( $c->view( 'JSON' ) );
     }
@@ -1094,14 +1094,14 @@ sub _prepare_query_data_and_detach : Private {
     # the risk of denial-of-service.
     my $obj_limit = $c->config->{ 'max_json_objects' };
     if ( defined $obj_limit && scalar @results > $obj_limit ) {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' }
             = qq{Error: Query returns more than $obj_limit items; please use a more specific query.};
         $c->detach( $c->view( 'JSON' ) );
     }
     $obj_limit = $c->config->{ 'max_json_objects_extended' };
     if ( $dump_rels && defined $obj_limit && scalar @results > $obj_limit ) {
-        $c->stash->{ 'success' } = JSON::Any->false();
+        $c->stash->{ 'success' } = JSON::MaybeXS->false();
         $c->stash->{ 'errorMessage' }
             = qq{Error: Extended query returns more than $obj_limit items; please use a more }.
                 qq{specific query or omit the request for extended relationship annotation.};
@@ -1125,7 +1125,7 @@ sub _prepare_query_data_and_detach : Private {
         push @objs, \%obj;            
     }
         
-    $c->stash->{ 'success' } = JSON::Any->true();
+    $c->stash->{ 'success' } = JSON::MaybeXS->true();
     $c->stash->{ 'data' }    = \@objs;
     $c->detach( $c->view( 'JSON' ) );
 }
@@ -1622,7 +1622,7 @@ sub _dump_sample_drugs : Private {
                                                             value    => $prior_type});
 
         unless ( $pt_cv ) {
-            $c->stash->{ 'success' } = JSON::Any->false();
+            $c->stash->{ 'success' } = JSON::MaybeXS->false();
             $c->stash->{ 'errorMessage' }
                 = qq{PriorTreatmentType "$prior_type" not found in database.};
             $c->detach( $c->view( 'JSON' ) );
@@ -1788,7 +1788,7 @@ sub access_denied : Private {
     $c->res->status('403');
 
     $c->stash->{ 'errorMessage' } = qq{Error: Not logged in.};
-    $c->stash->{ 'success' } = JSON::Any->false();
+    $c->stash->{ 'success' } = JSON::MaybeXS->false();
     $c->detach( $c->view( 'JSON' ) );
 }
 

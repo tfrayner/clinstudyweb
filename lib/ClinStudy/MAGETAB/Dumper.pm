@@ -37,7 +37,7 @@ use Storable qw(dclone);
 use Config::YAML;
 use Readonly;
 use File::Spec;
-use JSON::Any;
+use JSON::MaybeXS;
 
 use Carp;
 use Data::Dumper;
@@ -219,12 +219,12 @@ sub _query_json {
     $uri =~ s/\/+$//;
     $uri .= "/query/assay_dump";
 
-    my $json = JSON::Any->objToJson( $query );
+    my $json = encode_json( $query );
     my $res  = $ua->post($uri, { data => $json });
 
     my $data;
     if ( $res->is_success() ) {
-        $data = JSON::Any->jsonToObj( $res->content() );
+        $data = decode_json( $res->content() );
         if ( $data->{success} ) {
             $data = $data->{data};
         }

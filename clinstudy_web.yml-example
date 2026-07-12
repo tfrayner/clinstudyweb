@@ -27,13 +27,14 @@ name: ClinStudy::Web
 Model::DB:
 
   # Database connection parameters.
+  # The example username/password used here is set up in environment.sh
   connect_info:
-    - # DSN; for example: DBI:mysql:clindb:localhost:3306
-    - # your username
-    - # your password
+    - DBI:mysql:clindb:localhost:3306
+    - root
+    - secret
     - RaiseError: 1
       AutoCommit: 1
-      on_connect_call: set_strict_mode
+      limit_dialect: 'LimitXY' # until MariaDB is fully supported by DBIC, see https://github.com/Perl5/DBIx-Class/pull/151
 
 # Controls whether serving of static pages is logged. 
 #static:
