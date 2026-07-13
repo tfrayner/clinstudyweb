@@ -74,16 +74,6 @@ recommends 'LWP::UserAgent';
 recommends 'Term::ReadKey';
 recommends 'FCGI::ProcManager';
 
-# Classes not included by PAR due to obfuscated linking.
-#catalyst_par_classes('DBD::mysql');
-#catalyst_par_classes('Digest::SHA');
-
-# Include core perl modules in the PAR package.
-#catalyst_par_core();
-
-# Core invocations for the Makefile.
-#catalyst();
-
 install_script glob('script/*.pl');
 install_script glob('util/*clinstudy*.pl');
 

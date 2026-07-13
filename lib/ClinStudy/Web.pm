@@ -100,10 +100,7 @@ __PACKAGE__->config(
         constructor => {
             render_method         => 'tt',
             auto_constraint_class => '%t',
-
-            # FIXME this can be removed once we migrate to the
-            # H::F::Model::DBIC main trunk.
-            default_model         => 'DBIC_CSW',
+            config_file_path      => "$root_path/forms",
         },
     },
 );

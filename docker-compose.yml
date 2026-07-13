@@ -26,7 +26,7 @@ services:
     volumes:
 # Uncomment the following line to use a bind mount of the source code for local development. Make sure
 # to set the CLINSTUDY_WEB_ROOT environment variable in the container. See ./environment.sh for an example.
-#      - './:/usr/src/ClinStudyWeb'
+      - './:/usr/src/ClinStudyWeb'
       - './clinstudy_web.yml-example:/etc/clindb/clinstudy_web.yml:ro'
     command: >
             clinstudy_web_fastcgi.pl -l :3000 -n 5 -e

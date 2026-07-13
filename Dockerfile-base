@@ -4,10 +4,15 @@ FROM tfrayner/catalyst-base:1.1
 WORKDIR /usr/src
 COPY . .
 
-# We install a fork of Crypt::DES that works around a bug in this unmaintained module;
+# We install a fork of Crypt::DES that works around a bug in this unmaintained module.
+# We also install a fork of DBIC::Schema::Loader to add support for DBD::MariaDB.
 RUN   git clone https://github.com/kyzn/Crypt-DES.git \
    && cd Crypt-DES && git checkout b49235752fe5b8f7222db5f65df8b961fddc5fc3 \
-   && perl Makefile.PL && make && make test && make install && cd .. \
+   && cpanm . && cd .. \
+   && git clone https://github.com/usna78/dbix-class-schema-loader.git \
+   && cd dbix-class-schema-loader && git checkout 669e66706c5abde1eb3f21bae2794a5976532f1f \
+   && git clone https://github.com/p5sagit/Distar.git \
+   && cpanm --installdeps . && perl Makefile.PL && make && make test && make install && cd .. \
    && cpanm --installdeps --with-recommends . \
    && rm -rf ~/.cpanm \
    && cd /usr && rm -rf /usr/src

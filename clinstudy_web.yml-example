@@ -29,7 +29,7 @@ Model::DB:
   # Database connection parameters.
   # The example username/password used here is set up in environment.sh
   connect_info:
-    - DBI:mysql:clindb:localhost:3306
+    - DBI:MariaDB:database=clindb:host=mysql:port=3306
     - root
     - secret
     - RaiseError: 1

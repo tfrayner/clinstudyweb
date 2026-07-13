@@ -140,7 +140,6 @@ lib/ClinStudy/XML/SemanticValidator.pm
 lib/ClinStudy/XML/Spreadsheet.pm
 lib/ClinStudy/XML/TabReader.pm
 lib/ClinStudy/XML/TabReannotator.pm
-lib/HTML/FormFu/Model/DBIC_CSW.pm
 other_licences/dhtmlsuite-for-applications.txt
 other_licences/sack-licence.html
 root/favicon.ico
