@@ -11,9 +11,9 @@ MYSQL_ROOT_PASSWORD=secret
 ## The following lines support a development deployment mounting the
 ## project directory at /usr/src/ClinStudyWeb. They should be commented out for
 ## production docker deployments:
-PERL5LIB=/usr/src/ClinStudyWeb/lib
+#PERL5LIB=/usr/src/ClinStudyWeb/lib
 #CLINSTUDY_WEB_CONFIG=/usr/src/ClinStudyWeb/clinstudy_web.yml
-CLINSTUDY_WEB_ROOT=/usr/src/ClinStudyWeb/root
+#CLINSTUDY_WEB_ROOT=/usr/src/ClinStudyWeb/root
 
 ## Do not change this
 MYSQL_DATABASE=clindb
