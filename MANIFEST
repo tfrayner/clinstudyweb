@@ -140,6 +140,9 @@ lib/ClinStudy/XML/SemanticValidator.pm
 lib/ClinStudy/XML/Spreadsheet.pm
 lib/ClinStudy/XML/TabReader.pm
 lib/ClinStudy/XML/TabReannotator.pm
+lib/DBIx/Class/Schema/Journal/DB/ChangeSet.pm
+lib/SQL/Translator/Producer/MariaDB.pm
+lib/
 other_licences/dhtmlsuite-for-applications.txt
 other_licences/sack-licence.html
 root/favicon.ico
